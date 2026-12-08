@@ -12,16 +12,18 @@ export function validIds(ids) {
 export async function resolveCommand(input, infer) {
   const empty = {ids:[], mode:'fallback'};
   if(typeof input !== 'string' || !input.trim() || input.length > 200) return empty;
-  if(infer) {
-    try {
-      const candidate = await infer(input);
-      if(validIds(candidate?.ids)) return {ids:candidate.ids, mode:'llm'};
-    } catch { /* A failed provider still permits exact clip selection. */ }
-  }
   const parts = input.trim().split(/그리고|다음|이어서|후|→|->|,/);
   const ids = parts.map(part => {
     const name = part.replace(/\s+/g,'').toLowerCase();
     return Object.keys(aliases).find(id => id === name || aliases[id].includes(name));
   });
+  if(parts.length > 8) return empty;
+  if(infer) {
+    try {
+      const candidate = await infer(input);
+      if(validIds(candidate?.ids) && (!validIds(ids) || ids.join(',') === candidate.ids.join(',')))
+        return {ids:candidate.ids, mode:'llm'};
+    } catch { /* A failed provider still permits exact clip selection. */ }
+  }
   return validIds(ids) ? {ids, mode:'fallback'} : empty;
 }
