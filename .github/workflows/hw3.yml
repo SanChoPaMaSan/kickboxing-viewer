@@ -43,6 +43,8 @@ jobs:
           docker run -d --name hw3-smoke -p 127.0.0.1:8090:80 strikelab:ci
           trap 'docker logs hw3-smoke; docker rm -f hw3-smoke' EXIT
           curl --fail --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:8090/healthz
+          curl --fail --silent --show-error --json '{"text":"왼손 잽 후 오른손 훅"}' http://127.0.0.1:8090/api/motion |
+            python -c 'import json,sys; assert json.load(sys.stdin) == {"ids":["jab","hook-right"],"mode":"fallback"}'
           python deploy/probe.py http://127.0.0.1:8090 --seconds 2 --expected-release "$GITHUB_SHA"
       - name: Log in to Docker Hub
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DOCKERHUB_USERNAME != ''

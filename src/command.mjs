@@ -18,6 +18,7 @@ export async function resolveCommand(input, infer) {
     return Object.keys(aliases).find(id => id === name || aliases[id].includes(name));
   });
   if(parts.length > 8) return empty;
+  if(parts.length > 1 && ids.some(Boolean) && ids.some(id=>!id)) return empty;
   if(infer) {
     try {
       const candidate = await infer(input);
