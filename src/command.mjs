@@ -13,11 +13,19 @@ export async function resolveCommand(input, infer) {
   const empty = {ids:[], mode:'fallback'};
   if(typeof input !== 'string' || !input.trim() || input.length > 200) return empty;
   const parts = input.trim().split(/그리고|다음|이어서|후|→|->|,/);
-  const ids = parts.map(part => {
-    const name = part.replace(/\s+/g,'').toLowerCase();
-    return Object.keys(aliases).find(id => id === name || aliases[id].includes(name));
-  });
   if(parts.length > 8) return empty;
+  const koreanCounts = ['한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
+  const ids = [];
+  for(const part of parts) {
+    let name = part.replace(/\s+/g,'').toLowerCase().replace(/보여(?:줘|주세요)[.!?]?$/,'');
+    const repeat = name.match(/(\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)번$/);
+    const count = repeat ? (Number(repeat[1]) || koreanCounts.indexOf(repeat[1])+1) : 1;
+    if(count < 1 || count + ids.length > 8) return empty;
+    if(repeat) name = name.slice(0,repeat.index);
+    name = name.replace(/[을를]$/,'');
+    const id = Object.keys(aliases).find(id => id === name || aliases[id].includes(name));
+    for(let i=0;i<count;i++) ids.push(id);
+  }
   if(parts.length > 1 && ids.some(Boolean) && ids.some(id=>!id)) return empty;
   if(infer) {
     try {
