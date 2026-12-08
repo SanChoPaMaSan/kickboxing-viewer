@@ -1,4 +1,4 @@
-name: HW3 Docker CI and blue-green deployment
+name: HW6 test, Docker build and deployment
 on:
   push:
     branches: [main]
@@ -11,7 +11,19 @@ concurrency:
   group: hw3-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
   image:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -67,4 +79,7 @@ jobs:
       - name: Verify candidate and switch traffic
         env:
           IMAGE: ${{ needs.image.outputs.image }}
+          FACTCHAT_API_KEY: ${{ secrets.FACTCHAT_API_KEY }}
+          LLM_CHAT_URL: ${{ vars.LLM_CHAT_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
         run: python3 deploy/deploy.py "$IMAGE" "$GITHUB_SHA" --port 8081

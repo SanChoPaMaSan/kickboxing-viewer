@@ -1,6 +1,20 @@
 # STRIKE LAB — 3D 킥복싱 기술 뷰어
 
-카드를 선택해 10가지 킥복싱 동작을 여러 각도에서 탐색하는 정적 웹앱입니다. AI 보조 개발과 GitHub Actions 자동 배포를 실습하는 HW2 프로젝트입니다.
+기존 HW2의 3D 클립 10개를 카드 또는 한국어 채팅으로 재생합니다. 예를 들어 `왼손 잽 후 오른손 훅`을 입력하면 클립 두 개가 순서대로 재생됩니다. 기본 스탠스는 오소독스입니다.
+
+## HW6 동작 채팅
+
+`npm ci` 후 `npm run dev`로 UI와 채팅 API를 함께 실행합니다. 개발 서버는 저장소 루트의 로컬 `.env`에서 다음 세 항목을 읽습니다. 학교에서 발급한 키와 제공받은 모델 ID, OpenAI 호환 chat/completions의 전체 HTTPS 주소를 사용하세요.
+
+```dotenv
+FACTCHAT_API_KEY=
+LLM_CHAT_URL=
+LLM_MODEL=
+```
+
+키 없이도 동작명을 입력할 수 있습니다. 예: `잽 후 오른손 훅`, `왼발 미들킥 → 오른발 로우킥`. LLM은 더 자유로운 문장을 해석합니다. 키 누락·호출 실패·잘못된 응답이면 동일한 등록 목록을 사용하는 규칙 해석으로 전환합니다. 최대 8개까지 재생하며, 중간에 카드를 선택하면 해당 동작으로 전환합니다. 입력 기록은 저장하지 않습니다.
+
+Docker에서는 `docker build -t strikelab:hw6 .` 후 `docker run --rm -p 8080:80 --env-file .env strikelab:hw6`로 실행합니다. 키 없이 실행하려면 `--env-file .env`를 생략합니다. GitHub Pages에는 정적 파일이 배포되어 규칙 해석만 동작합니다. LLM 시연은 개발 서버 또는 Docker 서비스에서 합니다. GitHub 배포 환경에는 동명의 API 키를 Secret으로, URL과 모델을 Variables로 설정합니다.
 
 ## 실행
 
