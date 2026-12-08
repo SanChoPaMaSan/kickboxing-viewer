@@ -73,7 +73,8 @@ def deploy(image, release, state, port):
     docker('pull', image)
     candidate = 'strikelab-app-' + uuid.uuid4().hex[:12]
     docker('run', '-d', '--name', candidate, '--network', 'strikelab',
-           '--restart', 'unless-stopped', image)
+           '--restart', 'unless-stopped', '-e', 'FACTCHAT_API_KEY',
+           '-e', 'LLM_CHAT_URL', '-e', 'LLM_MODEL', image)
     switched = False
     try:
         wait_for(lambda: docker('inspect', '-f', '{{.State.Health.Status}}', candidate) == 'healthy')

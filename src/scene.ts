@@ -8,6 +8,7 @@ export class Arena {
  private body:T.Mesh; private head:T.Mesh; private pelvis:T.Mesh; private neck:T.Mesh; private limbs:T.Mesh[][]=[]; private gloves:T.Mesh[]=[]; private shoes:T.Mesh[]=[]; private joints:T.Mesh[][]=[];
  private materials:T.Material[]=[]; private geometries:T.BufferGeometry[]=[];
  onProgress:(progress:number,playing:boolean)=>void=()=>{};
+ onClipEnd:()=>boolean=()=>false;
  private lost=(event:Event)=>{event.preventDefault();this.playing=false;this.onError('3D 그래픽 연결이 끊겼습니다. 페이지를 새로고침해 주세요.');};
  constructor(private host:HTMLElement,private onError:(message:string)=>void){
  this.renderer=new T.WebGLRenderer({antialias:true,alpha:true}); this.renderer.setPixelRatio(Math.min(devicePixelRatio,2)); this.renderer.shadowMap.enabled=true; this.renderer.shadowMap.type=T.PCFSoftShadowMap;this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.3;
@@ -55,7 +56,7 @@ export class Arena {
  }
  private animate=(now:number)=>{
  const dt=this.last?Math.min((now-this.last)/1000,.05):0;this.last=now;
- if(this.playing){this.elapsed+=dt*this.speed;if(this.elapsed>=duration){if(this.repeat)this.elapsed%=duration;else{this.elapsed=duration;this.playing=false;}}}
+ if(this.playing){this.elapsed+=dt*this.speed;if(this.elapsed>=duration && !this.onClipEnd()){if(this.repeat)this.elapsed%=duration;else{this.elapsed=duration;this.playing=false;}}}
  const p=poseAt(this.technique,this.elapsed/duration);
  if(this.transition>0&&this.playing){this.transition=Math.max(0,this.transition-dt);const a=1-this.transition/.18;p.hip.lerpVectors(this.previous.hip,p.hip,a);p.yaw=T.MathUtils.lerp(this.previous.yaw,p.yaw,a);p.lean=T.MathUtils.lerp(this.previous.lean,p.lean,a);p.hands.forEach((h,i)=>h.lerpVectors(this.previous.hands[i],h,a));p.feet.forEach((f,i)=>f.lerpVectors(this.previous.feet[i],f,a));}
  else if(!this.playing&&this.transition>0){this.apply(this.current);this.controls.update();this.renderer.render(this.scene,this.camera);this.frame=requestAnimationFrame(this.animate);return;}
