@@ -1,7 +1,7 @@
 name: HW6 test, Docker build and deployment
 on:
   push:
-    branches: [main]
+    branches: [main, demo/hw6-blocked]
   pull_request:
     branches: [main]
   workflow_dispatch:
